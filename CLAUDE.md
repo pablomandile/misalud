@@ -2092,7 +2092,13 @@ Hostinger.** Hay que mandar un mail real de Gmail y leer el encabezado antes de 
 - **El de la cuenta**, solo con el mail **verificado** y solo las fichas donde puede editar
   (propietario o cuidador). Un lector no carga datos.
 - Con varios candidatos decide **el nombre en el asunto** («Receta Marta»): alguna palabra del
-  nombre (de 3 letras o más) entre las del asunto. Sin una coincidencia única, no se adivina.
+  nombre (de 3 letras o más) entre las del asunto.
+- **Si el asunto no nombra a nadie, va a la ficha que tiene el correo del remitente** (decisión
+  del usuario): quien administra la familia y manda «Receta Enalapril» desde su correo la guarda
+  en su propia ficha. Tiene que haber **una sola** con ese correo y, si vino de una cuenta, **entre
+  las fichas que esa cuenta edita**: que su correo figure en la ficha de otra familia no se la da.
+  Si el asunto nombra a varios, no se usa el default: lo escrito manda. Sin ninguna de las dos
+  cosas, no se adivina.
 - Si queda ambiguo **sin una cuenta** (el correo de un paciente cargado en dos familias), queda un
   «por revisar» **para cada ficha**: cada familia resuelve el suyo y ninguna ve el de la otra.
 

@@ -182,6 +182,44 @@ it('con varias fichas, el nombre en el asunto elige la ficha', function (): void
         ->and($ana->recetasMedicas()->count())->toBe(0);
 });
 
+it('con varias fichas y sin nombre en el asunto, va a la ficha que tiene el correo del remitente', function (): void {
+    $cuenta = User::factory()->create(['email' => 'hija@gmail.com']);
+    $ana = Paciente::factory()->for($cuenta, 'usuario')->create(['nombre' => 'Ana Pérez', 'email' => 'Hija@Gmail.com']);
+    $mama = Paciente::factory()->for($cuenta, 'usuario')->create(['nombre' => 'Marta Gómez', 'email' => null]);
+    buzonCon([mailAlBuzon('hija@gmail.com', 'Receta Enalapril')]);
+
+    expect(procesarBuzon())->toBe(['guardado' => 1]);
+
+    expect($ana->recetasMedicas()->sole()->detalle)->toBe('Enalapril')
+        ->and($mama->recetasMedicas()->count())->toBe(0)
+        ->and(DocumentoPorRevisar::count())->toBe(0);
+});
+
+it('el nombre en el asunto manda sobre la ficha del remitente', function (): void {
+    $cuenta = User::factory()->create(['email' => 'hija@gmail.com']);
+    $ana = Paciente::factory()->for($cuenta, 'usuario')->create(['nombre' => 'Ana Pérez', 'email' => 'hija@gmail.com']);
+    $mama = Paciente::factory()->for($cuenta, 'usuario')->create(['nombre' => 'Marta Gómez', 'email' => null]);
+    buzonCon([mailAlBuzon('hija@gmail.com', 'Receta Marta')]);
+
+    procesarBuzon();
+
+    expect($mama->recetasMedicas()->count())->toBe(1)
+        ->and($ana->recetasMedicas()->count())->toBe(0);
+});
+
+it('⚠️ el correo de la cuenta en la ficha de OTRA familia no la vuelve la ficha por defecto', function (): void {
+    $cuenta = User::factory()->create(['email' => 'hija@gmail.com']);
+    Paciente::factory()->for($cuenta, 'usuario')->create(['nombre' => 'Ana Pérez', 'email' => null]);
+    Paciente::factory()->for($cuenta, 'usuario')->create(['nombre' => 'Marta Gómez', 'email' => null]);
+    $ajena = Paciente::factory()->create(['nombre' => 'Elena Ruiz', 'email' => 'hija@gmail.com']);
+    buzonCon([mailAlBuzon('hija@gmail.com', 'Receta Enalapril')]);
+
+    procesarBuzon();
+
+    expect($ajena->recetasMedicas()->count())->toBe(0)
+        ->and(DocumentoPorRevisar::sole()->motivo)->toBe(MotivoDeRevision::PacienteAmbiguo);
+});
+
 it('un cuidador también puede mandar a la ficha que cuida', function (): void {
     $duenia = User::factory()->create();
     $paciente = Paciente::factory()->for($duenia, 'usuario')->create();

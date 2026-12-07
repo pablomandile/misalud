@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
 import { Copy, FileText, Inbox, Mail, Trash2 } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import CasillaController from '@/actions/App/Http/Controllers/CasillaController';
 import DocumentoPorRevisarController from '@/actions/App/Http/Controllers/DocumentoPorRevisarController';
@@ -77,6 +77,21 @@ const campoUnaLinea =
     'flex min-h-11 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm';
 
 const ejemplos = ['Receta Enalapril', 'Orden Ecografía', 'Estudio Laboratorio'];
+
+/*
+ * Sin nombre en el asunto, el mail va a la ficha que tiene tu correo, si hay
+ * una sola (el mismo criterio que `IdentificadorDePaciente`).
+ */
+const fichaConTuCorreo = computed(() => {
+    const correo = props.tuCorreo?.trim().toLowerCase();
+    const conTuCorreo = correo
+        ? props.fichas.filter(
+              (ficha) => ficha.email?.trim().toLowerCase() === correo,
+          )
+        : [];
+
+    return conTuCorreo.length === 1 ? conTuCorreo[0] : null;
+});
 
 const aGuardar = ref<PorRevisar | null>(null);
 const aDescartar = ref<PorRevisar | null>(null);
@@ -169,6 +184,10 @@ function pesoLegible(bytes: number): string {
                         >
                             Receta {{ fichas[0].nombre.split(' ')[0] }}
                         </span>
+                        <template v-if="fichaConTuCorreo">
+                            Si no lo ponés, va a la ficha de
+                            {{ fichaConTuCorreo.nombre }}, que tiene tu correo.
+                        </template>
                     </li>
                     <li>
                         Lo guardamos en Recetas, Órdenes o Estudios de esa ficha

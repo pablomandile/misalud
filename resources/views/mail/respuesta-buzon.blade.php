@@ -16,7 +16,7 @@ Entrá a MiSalud para guardarlo en la ficha que corresponde:
 Recibimos tu mail, pero no encontramos ningún archivo para guardar. Mandá la receta, la orden o el estudio como adjunto en PDF, JPG o PNG.
 @endif
 
-Recordá poner en el asunto Receta, Orden o Estudio. Si administrás varias fichas, agregá el nombre del paciente (por ejemplo: «Receta Mamá»).
+Recordá poner en el asunto Receta, Orden o Estudio. Si administrás varias fichas, agregá el nombre del paciente (por ejemplo: «Receta Mamá»); si no lo ponés, va a la ficha que tiene cargado tu correo.
 
 --
 Este mail lo manda MiSalud automáticamente. No hace falta contestarlo.

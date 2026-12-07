@@ -26,7 +26,7 @@ enum MotivoDeRevision: string
     {
         return match ($this) {
             self::SinTipo => 'El asunto no decía si es una receta, una orden o un estudio.',
-            self::PacienteAmbiguo => 'No supimos de qué paciente es: el asunto no nombraba a ninguno.',
+            self::PacienteAmbiguo => 'No supimos de qué paciente es: el asunto no nombraba a uno solo, y no hay una única ficha con el correo que lo mandó.',
             self::SinVerificar => 'No pudimos confirmar que el mail viniera de verdad de esa dirección. Revisalo antes de guardarlo.',
         };
     }

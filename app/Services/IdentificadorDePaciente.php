@@ -25,7 +25,9 @@ use Illuminate\Database\Eloquent\Collection;
  * Con un solo candidato, es ese. Con varios -una cuenta que administra la
  * familia- el asunto tiene que nombrar al paciente («Receta Mamá»): se busca
  * alguna palabra de su nombre entre las del asunto. Si coincide uno solo, es
- * ese; si no, no se adivina.
+ * ese. Si el asunto no nombra a nadie, va a la ficha que tiene cargado el
+ * correo del remitente, si hay una sola (decisión del usuario). Si no, no se
+ * adivina.
  */
 final class IdentificadorDePaciente
 {
@@ -67,9 +69,38 @@ final class IdentificadorDePaciente
             }
         }
 
-        return count($nombrados) === 1
-            ? new IdentificacionDeRemitente($cuenta, $candidatos, $nombrados[0][0], $nombrados[0][1])
-            : new IdentificacionDeRemitente($cuenta, $candidatos, null, []);
+        if (count($nombrados) === 1) {
+            return new IdentificacionDeRemitente($cuenta, $candidatos, $nombrados[0][0], $nombrados[0][1]);
+        }
+
+        // El asunto no nombra a nadie: va a la ficha que tiene el correo del
+        // remitente (decisión del usuario). Si el asunto nombra a varios, no
+        // se adivina: lo escrito manda sobre el default.
+        $suFicha = $nombrados === [] ? $this->fichaDelRemitente($remitente, $cuenta, $porLaFicha, $porLaCuenta) : null;
+
+        return new IdentificacionDeRemitente($cuenta, $candidatos, $suFicha, []);
+    }
+
+    /**
+     * La ficha cuyo correo es el del remitente, si hay una sola.
+     *
+     * Con una cuenta, solo entre las fichas que esa cuenta edita: que su
+     * correo figure también en la ficha de otra familia no le da a ella esa
+     * ficha por defecto. Sin cuenta, el correo de un paciente cargado en dos
+     * familias sigue siendo ambiguo, y cada familia resuelve el suyo.
+     *
+     * @param  Collection<int, Paciente>  $porLaFicha
+     * @param  Collection<int, Paciente>  $porLaCuenta
+     */
+    private function fichaDelRemitente(string $remitente, ?User $cuenta, Collection $porLaFicha, Collection $porLaCuenta): ?Paciente
+    {
+        $hash = Paciente::hashCiego($remitente);
+
+        $conSuCorreo = ($cuenta === null ? $porLaFicha : $porLaCuenta)
+            ->filter(fn (Paciente $paciente): bool => $paciente->email_hash === $hash)
+            ->values();
+
+        return $conSuCorreo->count() === 1 ? $conSuCorreo->first() : null;
     }
 
     /**
